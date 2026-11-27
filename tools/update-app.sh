@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs the latest FluidVoice + GigaAM v3 build from this fork's CI.
+# Installs the latest FluidVoice + GigaAM v4 build from this fork's CI.
 #
 # Requires the GitHub CLI (`brew install gh`, then `gh auth login`).
 #

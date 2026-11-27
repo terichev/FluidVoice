@@ -1221,7 +1221,7 @@ final class ASRService: ObservableObject {
             return self.getExternalCoreMLProvider()
         case .nemotronOffline, .nemotronStreaming, .nemotronStreaming320:
             return self.getNemotronProvider(mode: model.nemotronProviderMode)
-        case .gigaamV3:
+        case .gigaamV4:
             return self.getGigaAMProvider()
         case .qwen3Asr:
             return self.getFluidAudioProvider()
@@ -1366,7 +1366,7 @@ final class ASRService: ObservableObject {
             return ExternalCoreMLTranscriptionProvider(modelOverride: model)
         case .nemotronOffline, .nemotronStreaming, .nemotronStreaming320:
             return NemotronProvider(mode: model.nemotronProviderMode)
-        case .gigaamV3:
+        case .gigaamV4:
             return GigaAMProvider()
         case .qwen3Asr:
             // Qwen support removed; route legacy requests to Parakeet v3.

@@ -157,7 +157,7 @@ enum VoiceEngineLanguageCatalog {
         }
 
         if language.id == "ru" {
-            routes.append(Self.route(language, .gigaamV3, .automatic))
+            routes.append(Self.route(language, .gigaamV4, .automatic))
         }
 
         if let cohereLanguage = Self.cohereLanguage(for: language.id) {

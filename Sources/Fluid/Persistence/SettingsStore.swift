@@ -5268,9 +5268,9 @@ final class SettingsStore: ObservableObject {
         case nemotronStreaming = "nemotron-3.5-streaming"
         case nemotronStreaming320 = "nemotron-3.5-streaming-320"
 
-        // MARK: - Sber GigaAM (local gigastt server)
+        // MARK: - Sber GigaAM v4 (local server)
 
-        case gigaamV3 = "gigaam-v3"
+        case gigaamV4 = "gigaam-v4"
 
         // MARK: - Apple Native
 
@@ -5315,7 +5315,7 @@ final class SettingsStore: ObservableObject {
             case .nemotronOffline: return "Nemotron 3.5 Multilingual"
             case .nemotronStreaming: return "Nemotron Speech 3.5 - Ultra Fast Low Latency"
             case .nemotronStreaming320: return "Nemotron Speech 3.5 - Ultra Fast Low Latency"
-            case .gigaamV3: return "GigaAM v3 (Russian)"
+            case .gigaamV4: return "GigaAM v4"
             case .appleSpeech: return "Apple ASR Legacy"
             case .appleSpeechAnalyzer: return "Apple Speech - macOS 26+"
             case .whisperTiny: return "Whisper Tiny"
@@ -5335,7 +5335,7 @@ final class SettingsStore: ObservableObject {
             case .qwen3Asr, .qwen3Asr17B: return "30 Languages"
             case .cohereTranscribeSixBit: return "14 Languages (Select Manually)"
             case .nemotronOffline, .nemotronStreaming, .nemotronStreaming320: return "Around 40 Languages"
-            case .gigaamV3: return "Russian (Best Accuracy)"
+            case .gigaamV4: return "Russian + English"
             case .appleSpeech: return "System Languages"
             case .appleSpeechAnalyzer: return "EN, ES, FR, DE, IT, JA, KO, PT, ZH"
             case .whisperTiny, .whisperBase, .whisperSmall, .whisperMedium, .whisperLargeTurbo, .whisperLarge:
@@ -5352,7 +5352,7 @@ final class SettingsStore: ObservableObject {
             case .nemotronOffline: return "~530.8 MiB"
             case .nemotronStreaming: return "~668.2 MiB"
             case .nemotronStreaming320: return "~668.2 MiB"
-            case .gigaamV3: return "Managed by gigastt"
+            case .gigaamV4: return "~469 MB"
             case .appleSpeech: return "Built-in"
             case .appleSpeechAnalyzer: return "Built-in"
             case .whisperTiny: return "~43.9 MiB"
@@ -5373,7 +5373,7 @@ final class SettingsStore: ObservableObject {
             case .cohereTranscribeSixBit: return 1_650_748_785
             case .nemotronOffline: return 556_552_620
             case .nemotronStreaming, .nemotronStreaming320: return 700_685_415
-            case .gigaamV3: return 0 // Downloaded and cached by the gigastt server, not the app.
+            case .gigaamV4: return 0 // Cached in ~/.gigaam, not downloaded by the app.
             case .whisperTiny: return 45_981_088
             case .whisperBase: return 84_962_880
             case .whisperSmall: return 269_751_136
@@ -5387,14 +5387,14 @@ final class SettingsStore: ObservableObject {
 
         var requiresAppleSilicon: Bool {
             switch self {
-            case .parakeetTDT, .parakeetTDTv2, .fluidParakeetMini, .fluidParakeetPico, .fluidParakeetPro, .parakeetRealtime, .qwen3Asr, .qwen3Asr17B, .cohereTranscribeSixBit, .nemotronOffline, .nemotronStreaming, .nemotronStreaming320, .gigaamV3: return true
+            case .parakeetTDT, .parakeetTDTv2, .fluidParakeetMini, .fluidParakeetPico, .fluidParakeetPro, .parakeetRealtime, .qwen3Asr, .qwen3Asr17B, .cohereTranscribeSixBit, .nemotronOffline, .nemotronStreaming, .nemotronStreaming320, .gigaamV4: return true
             default: return false
             }
         }
 
         var isWhisperModel: Bool {
             switch self {
-            case .parakeetTDT, .parakeetTDTv2, .fluidParakeetMini, .fluidParakeetPico, .fluidParakeetPro, .parakeetRealtime, .qwen3Asr, .qwen3Asr17B, .cohereTranscribeSixBit, .nemotronOffline, .nemotronStreaming, .nemotronStreaming320, .gigaamV3, .appleSpeech,
+            case .parakeetTDT, .parakeetTDTv2, .fluidParakeetMini, .fluidParakeetPico, .fluidParakeetPro, .parakeetRealtime, .qwen3Asr, .qwen3Asr17B, .cohereTranscribeSixBit, .nemotronOffline, .nemotronStreaming, .nemotronStreaming320, .gigaamV4, .appleSpeech,
                  .appleSpeechAnalyzer: return false
             default: return true
             }
@@ -5518,7 +5518,7 @@ final class SettingsStore: ObservableObject {
             case .nemotronOffline: return "Nemotron 3.5 Multilingual"
             case .nemotronStreaming: return "Nemotron Speech 3.5 - Ultra Fast Low Latency"
             case .nemotronStreaming320: return "Nemotron Speech 3.5 - Ultra Fast Low Latency"
-            case .gigaamV3: return "GigaAM v3 - Russian"
+            case .gigaamV4: return "GigaAM v4"
             case .appleSpeech: return "Apple ASR Legacy"
             case .appleSpeechAnalyzer: return "Apple Speech - macOS 26+"
             case .whisperTiny: return "Fast & Light"
@@ -5548,9 +5548,8 @@ final class SettingsStore: ObservableObject {
                 return "NVIDIA Nemotron 3.5 streaming-capable transcription. Supports 40 language-locales with auto or manual language selection."
             case .nemotronStreaming320:
                 return "NVIDIA Nemotron 3.5 streaming-capable transcription. Supports 40 language-locales with auto or manual language selection."
-            case .gigaamV3:
-                return "State-of-the-art Russian transcription by Sber with native punctuation. " +
-                    "Runs fully offline through the local gigastt engine (brew install gigastt)."
+            case .gigaamV4:
+                return "Sber GigaAM v4 with native punctuation. Russian and English, fully offline."
             case .appleSpeech:
                 return "Built-in macOS speech recognition. No model download required."
             case .appleSpeechAnalyzer:
@@ -5583,7 +5582,7 @@ final class SettingsStore: ObservableObject {
                 return 8.0
             case .nemotronOffline, .nemotronStreaming, .nemotronStreaming320:
                 return 8.0
-            case .gigaamV3:
+            case .gigaamV4:
                 return 4.0
             case .appleSpeech, .appleSpeechAnalyzer:
                 return 2.0 // Built-in, minimal overhead
@@ -5629,7 +5628,7 @@ final class SettingsStore: ObservableObject {
             case .cohereTranscribeSixBit: return 3
             case .nemotronOffline: return 3
             case .nemotronStreaming, .nemotronStreaming320: return 4
-            case .gigaamV3: return 4
+            case .gigaamV4: return 4
             case .appleSpeech: return 4
             case .appleSpeechAnalyzer: return 4
             case .whisperTiny: return 4
@@ -5651,7 +5650,7 @@ final class SettingsStore: ObservableObject {
             case .cohereTranscribeSixBit: return 5
             case .nemotronOffline: return 5
             case .nemotronStreaming, .nemotronStreaming320: return 4
-            case .gigaamV3: return 5
+            case .gigaamV4: return 5
             case .appleSpeech: return 4
             case .appleSpeechAnalyzer: return 4
             case .whisperTiny: return 2
@@ -5673,7 +5672,7 @@ final class SettingsStore: ObservableObject {
             case .cohereTranscribeSixBit: return 0.85
             case .nemotronOffline: return 0.85
             case .nemotronStreaming, .nemotronStreaming320: return 1.0
-            case .gigaamV3: return 0.85
+            case .gigaamV4: return 0.85
             case .appleSpeech: return 0.60
             case .appleSpeechAnalyzer: return 0.85
             case .whisperTiny: return 0.90
@@ -5695,7 +5694,7 @@ final class SettingsStore: ObservableObject {
             case .cohereTranscribeSixBit: return 0.98
             case .nemotronOffline: return 0.90
             case .nemotronStreaming, .nemotronStreaming320: return 0.85
-            case .gigaamV3: return 0.97
+            case .gigaamV4: return 0.97
             case .appleSpeech: return 0.60
             case .appleSpeechAnalyzer: return 0.80
             case .whisperTiny: return 0.40
@@ -5719,7 +5718,7 @@ final class SettingsStore: ObservableObject {
             case .qwen3Asr17B: return nil
             case .cohereTranscribeSixBit: return "New"
             case .nemotronOffline, .nemotronStreaming, .nemotronStreaming320: return "New + Beta"
-            case .gigaamV3: return "New"
+            case .gigaamV4: return "New"
             case .appleSpeechAnalyzer: return "New"
             default: return nil
             }
@@ -5728,7 +5727,7 @@ final class SettingsStore: ObservableObject {
         /// Optimization level for Apple Silicon (for display)
         var appleSiliconOptimized: Bool {
             switch self {
-            case .parakeetTDT, .parakeetTDTv2, .fluidParakeetMini, .fluidParakeetPico, .fluidParakeetPro, .parakeetRealtime, .qwen3Asr, .cohereTranscribeSixBit, .nemotronOffline, .nemotronStreaming, .nemotronStreaming320, .gigaamV3, .appleSpeechAnalyzer:
+            case .parakeetTDT, .parakeetTDTv2, .fluidParakeetMini, .fluidParakeetPico, .fluidParakeetPro, .parakeetRealtime, .qwen3Asr, .cohereTranscribeSixBit, .nemotronOffline, .nemotronStreaming, .nemotronStreaming320, .gigaamV4, .appleSpeechAnalyzer:
                 return true
             default:
                 return false
@@ -5741,7 +5740,7 @@ final class SettingsStore: ObservableObject {
             switch self {
             case .qwen3Asr, .qwen3Asr17B, .whisperMedium, .whisperLargeTurbo, .whisperLarge:
                 return false // Too slow for real-time chunk processing
-            case .gigaamV3:
+            case .gigaamV4:
                 return false // Full-buffer HTTP round-trips per tick are too wasteful; final-only.
             default:
                 return true // All other models support streaming
@@ -5812,7 +5811,7 @@ final class SettingsStore: ObservableObject {
                 return .qwen
             case .cohereTranscribeSixBit:
                 return .cohere
-            case .gigaamV3:
+            case .gigaamV4:
                 return .sber
             case .whisperTiny, .whisperBase, .whisperSmall, .whisperMedium, .whisperLargeTurbo, .whisperLarge:
                 return .openai
@@ -5874,7 +5873,7 @@ final class SettingsStore: ObservableObject {
                 #else
                 return false
                 #endif
-            case .gigaamV3:
+            case .gigaamV4:
                 return GigaAMServerController.isInstalled
             default:
                 // Whisper models
@@ -5928,7 +5927,7 @@ final class SettingsStore: ObservableObject {
                 return "Qwen"
             case .cohereTranscribeSixBit:
                 return "Cohere"
-            case .gigaamV3:
+            case .gigaamV4:
                 return "Sber"
             case .appleSpeech, .appleSpeechAnalyzer:
                 return "Apple"
@@ -5956,7 +5955,7 @@ final class SettingsStore: ObservableObject {
                 return "#E67E22"
             case .cohereTranscribeSixBit:
                 return "#FA6B3C"
-            case .gigaamV3:
+            case .gigaamV4:
                 return "#21A038" // Sber green
             case .appleSpeech, .appleSpeechAnalyzer:
                 return "#A2AAAD" // Apple Gray
@@ -6506,9 +6505,14 @@ extension SettingsStore {
     var selectedSpeechModel: SpeechModel {
         get {
             // Check if already using new system
-            if let rawValue = defaults.string(forKey: Keys.selectedSpeechModel),
-               let model = SpeechModel(rawValue: rawValue)
-            {
+            if var rawValue = defaults.string(forKey: Keys.selectedSpeechModel) {
+                if rawValue == "gigaam-v3" {
+                    rawValue = SpeechModel.gigaamV4.rawValue
+                    defaults.set(rawValue, forKey: Keys.selectedSpeechModel)
+                }
+                guard let model = SpeechModel(rawValue: rawValue) else {
+                    return self.migrateToSpeechModel()
+                }
                 // If Qwen was previously selected, transparently fall back while preview is disabled.
                 if model == .qwen3Asr, !SpeechModel.qwenPreviewEnabled {
                     return SpeechModel.defaultModel

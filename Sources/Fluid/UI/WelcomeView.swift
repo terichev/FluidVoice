@@ -2009,8 +2009,8 @@ struct OnboardingFlowView: View {
             return "Nemotron Streaming"
         case .nemotronOffline:
             return "Nemotron Offline"
-        case .gigaamV3:
-            return "GigaAM v3"
+        case .gigaamV4:
+            return "GigaAM v4"
         case .whisperTiny, .whisperBase, .whisperSmall, .whisperMedium, .whisperLarge:
             return "Whisper"
         default:

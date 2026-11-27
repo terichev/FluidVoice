@@ -1,9 +1,9 @@
-# FluidVoice + GigaAM v3 (Russian)
+# FluidVoice + GigaAM v4
 
 > [!TIP]
-> **This fork adds [GigaAM v3](https://huggingface.co/ai-sage/GigaAM-v3)** — Sber's open model that is the state of the art for Russian speech recognition (~3x lower WER than Whisper-large-v3 on Russian, with native punctuation and number normalization). Fully offline via the local [gigastt](https://github.com/ekhodzitsky/gigastt) engine.
+> **This fork adds [GigaAM v4](https://huggingface.co/ai-sage/GigaAM-v4)** — Sber's latest open speech model (Russian and English, native punctuation, about 35% lower WER than GigaAM v3 on Russian). Fully offline via the local engine in `~/.gigaam`.
 >
-> **Этот форк добавляет GigaAM v3** — лучшую открытую модель распознавания русской речи, с нативной пунктуацией. Полностью оффлайн.
+> **Этот форк добавляет GigaAM v4** — новую модель Сбера для русской и английской речи, с нативной пунктуацией. Полностью оффлайн.
 >
 > Why this model: [docs/WHY_GIGAAM_V3.md](docs/WHY_GIGAAM_V3.md) · Install & updates (RU): [docs/GIGAAM_V3_SETUP.md](docs/GIGAAM_V3_SETUP.md) · Ready-made build: [Releases](https://github.com/terichev/FluidVoice/releases)
 >
@@ -145,7 +145,7 @@ https://github.com/user-attachments/assets/c57ef6d5-f0a1-4a3f-a121-637533442c24
 | Parakeet TDT v3 | Fast default multilingual dictation | [25 languages](#parakeet-tdt-v3-languages) | ~500 MB | Apple Silicon |
 | Parakeet TDT v2 | Fastest English-only dictation | [English](#parakeet-tdt-v2-languages) | ~500 MB | Apple Silicon |
 | Cohere Transcribe | High-accuracy multilingual dictation | [14 languages](#cohere-transcribe-languages) | ~1.4 GB | Apple Silicon |
-| [GigaAM v3](https://huggingface.co/ai-sage/GigaAM-v3) | State-of-the-art Russian dictation with native punctuation | Russian | ~500 MB (via [gigastt](https://github.com/ekhodzitsky/gigastt)) | Apple Silicon |
+| [GigaAM v4](https://huggingface.co/ai-sage/GigaAM-v4) | Russian and English dictation with native punctuation | Russian + English | ~469 MB (`~/.gigaam`) | Apple Silicon |
 | Apple Speech | Zero-download native macOS speech | [System languages](#apple-speech-languages) | Built-in | Apple Silicon + Intel |
 | Whisper Tiny / Base / Small / Medium / Large | Broad compatibility, including Intel Macs | [99 languages](#whisper-language-support) | ~75 MB to ~2.9 GB | Apple Silicon + Intel |
 

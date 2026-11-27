@@ -3,26 +3,23 @@ import Foundation
 
 // MARK: - GigaAM Server Controller
 
-/// Manages the lifecycle of a local gigastt server (https://github.com/ekhodzitsky/gigastt)
-/// that runs Sber's GigaAM v3 Russian ASR models fully offline via ONNX Runtime
-/// (CoreML/ANE-accelerated on Apple Silicon).
+/// Manages the lifecycle of the local GigaAM v4 server (`~/.gigaam/serve.py`).
+/// The server runs Sber's GigaAM-v4 RNNT weights fully offline.
 ///
 /// The controller survives provider resets so the server process is not restarted
 /// every time the user switches models in settings.
 final actor GigaAMServerController {
     static let shared = GigaAMServerController()
 
-    /// UserDefaults key for pointing FluidVoice at an already-running gigastt server
-    /// (e.g. one managed by `brew services` or running on another port).
+    /// UserDefaults key for pointing FluidVoice at an already-running GigaAM server.
     static let serverURLDefaultsKey = "gigaamServerURL"
 
     private static let defaultServerURL = URL(string: "http://127.0.0.1:9876") ?? URL(fileURLWithPath: "/dev/null")
 
-    private static let binaryCandidatePaths = [
-        "/opt/homebrew/bin/gigastt",
-        "/usr/local/bin/gigastt",
-        NSHomeDirectory() + "/.cargo/bin/gigastt",
-    ]
+    private static let pythonPath = NSHomeDirectory() + "/.gigaam/venv/bin/python"
+    private static let scriptPath = NSHomeDirectory() + "/.gigaam/serve.py"
+    private static let modelDirectory = NSHomeDirectory() + "/.gigaam/GigaAM-v4"
+    private static let weightsPath = modelDirectory + "/model.safetensors"
 
     /// Holds the managed process outside the actor so the app-termination observer
     /// can stop it synchronously before the process table is torn down.
@@ -60,12 +57,11 @@ final actor GigaAMServerController {
         var errorDescription: String? {
             switch self {
             case .binaryNotFound:
-                return "GigaAM requires the gigastt engine. Install it with:\n" +
-                    "brew tap ekhodzitsky/gigastt https://github.com/ekhodzitsky/gigastt && brew install gigastt"
+                return "GigaAM v4 engine is missing. Expected ~/.gigaam/venv, ~/.gigaam/serve.py, and ~/.gigaam/GigaAM-v4/model.safetensors."
             case let .failedToLaunch(reason):
-                return "Failed to start the gigastt server: \(reason)"
+                return "Failed to start the GigaAM v4 server: \(reason)"
             case .serverNotReady:
-                return "The gigastt server did not become ready in time. Try running 'gigastt serve' manually."
+                return "The GigaAM v4 server did not become ready in time. See ~/.gigaam/serve.log."
             }
         }
     }
@@ -89,13 +85,16 @@ final actor GigaAMServerController {
     }
 
     nonisolated static func installedBinaryPath() -> String? {
-        self.binaryCandidatePaths.first { FileManager.default.isExecutableFile(atPath: $0) }
+        guard FileManager.default.isExecutableFile(atPath: self.pythonPath),
+              FileManager.default.isReadableFile(atPath: self.scriptPath),
+              FileManager.default.fileExists(atPath: self.weightsPath)
+        else {
+            return nil
+        }
+        return self.pythonPath
     }
 
-    /// Ensures a gigastt server is present (launching a managed process when needed)
-    /// and waits until it reports ready. On a fresh install the server downloads the
-    /// model bundle at startup, so readiness can take a while; the poll reports an
-    /// indeterminate download phase through `progressRelay`.
+    /// Ensures the local GigaAM v4 server is present and waits until the weights are loaded.
     func ensureServerReady(progressRelay: ModelPreparationProgressRelay) async throws {
         if await Self.serverIsReady() {
             return
@@ -112,8 +111,7 @@ final actor GigaAMServerController {
             try self.launchServer(at: binaryPath)
         }
 
-        // No fraction available: the server downloads its model bundle on its own.
-        progressRelay.report(ModelPreparationProgress(phase: .downloading))
+        progressRelay.report(ModelPreparationProgress(phase: .loading))
         let deadline = Date().addingTimeInterval(30 * 60)
         while Date() < deadline {
             try Task.checkCancellation()
@@ -131,14 +129,18 @@ final actor GigaAMServerController {
     private func launchServer(at binaryPath: String) throws {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: binaryPath)
-        // e2e_rnnt emits punctuation, casing, and number normalization — the right
-        // head for dictation. A user-managed server keeps whatever variant it runs.
-        process.arguments = ["serve", "--model-variant", "e2e_rnnt"]
+        process.arguments = [Self.scriptPath]
+        var environment = ProcessInfo.processInfo.environment
+        environment["GIGAAM_MODEL_DIR"] = Self.modelDirectory
+        environment["GIGAAM_PORT"] = "9876"
+        environment["HF_HUB_OFFLINE"] = "1"
+        environment["TRANSFORMERS_OFFLINE"] = "1"
+        process.environment = environment
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         process.terminationHandler = { process in
             DebugLogger.shared.info(
-                "GigaAM: managed gigastt server exited with status \(process.terminationStatus)",
+                "GigaAM: managed v4 server exited with status \(process.terminationStatus)",
                 source: "GigaAMProvider"
             )
         }
@@ -150,7 +152,7 @@ final actor GigaAMServerController {
         }
 
         DebugLogger.shared.info(
-            "GigaAM: launched managed gigastt server (pid \(process.processIdentifier))",
+            "GigaAM: launched managed v4 server (pid \(process.processIdentifier))",
             source: "GigaAMProvider"
         )
         self.managedProcessBox.store(process)
@@ -177,8 +179,8 @@ final actor GigaAMServerController {
     }
 
     /// Whether the server has finished loading models and can transcribe.
-    /// gigastt answers /health with 200 immediately, reporting {"model": "loading"}
-    /// while the bundle is still downloading/loading and the model name once ready.
+    /// The v4 server answers /health with 200 immediately, reporting {"model": "loading"}
+    /// while weights are loading and the model id once ready.
     static func serverIsReady() async -> Bool {
         guard let health = await self.fetchHealth() else { return false }
         return health.statusCode == 200 && health.model != "loading"
@@ -202,15 +204,15 @@ final actor GigaAMServerController {
 
 // MARK: - GigaAM Provider
 
-/// TranscriptionProvider for Sber GigaAM v3 (Russian) backed by a local gigastt server.
+/// TranscriptionProvider for Sber GigaAM v4 backed by the local server in ~/.gigaam.
 /// Audio never leaves the machine: the provider posts PCM WAV chunks to the
-/// OpenAI-compatible endpoint at 127.0.0.1 and returns the decoded text.
+/// OpenAI-compatible endpoint at 127.0.0.1 and returns the e2e text.
 final class GigaAMProvider: TranscriptionProvider {
-    let name = "GigaAM v3 (gigastt)"
+    let name = "GigaAM v4"
 
-    /// The e2e variant emits punctuation and casing natively, which suits dictation.
-    /// If the server rejects it (older gigastt build), we retry with the server default.
-    private static let preferredModelVariant = "e2e_rnnt"
+    /// Dual-head RNNT emits punctuated e2e text. An older server that rejects the
+    /// field is retried with its default head.
+    private static let preferredModelVariant = "e2e"
     private static let sampleRate = 16_000
 
     private(set) var isReady: Bool = false
@@ -243,14 +245,12 @@ final class GigaAMProvider: TranscriptionProvider {
     }
 
     func modelsExistOnDisk() -> Bool {
-        // The gigastt server owns its model cache; the binary being present is the
-        // closest synchronous equivalent of "installed".
+        // Weights live in ~/.gigaam; the runtime being present is the install check.
         self.isReady || GigaAMServerController.isInstalled
     }
 
     func clearCache() async throws {
-        // Models are managed by gigastt (`gigastt download` / its own cache directory);
-        // FluidVoice does not delete files owned by another tool.
+        // Weights live in ~/.gigaam and are not deleted with the in-app cache.
         self.isReady = false
     }
 
@@ -263,9 +263,9 @@ final class GigaAMProvider: TranscriptionProvider {
         var errorDescription: String? {
             switch self {
             case let .serverError(statusCode, body):
-                return "gigastt server error (HTTP \(statusCode)): \(body.prefix(300))"
+                return "GigaAM v4 server error (HTTP \(statusCode)): \(body.prefix(300))"
             case .invalidResponse:
-                return "gigastt returned an unreadable transcription response."
+                return "GigaAM v4 returned an unreadable transcription response."
             }
         }
     }
