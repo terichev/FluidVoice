@@ -6,7 +6,7 @@ name: Build App Artifact
 on:
   workflow_dispatch:
   push:
-    branches: [ feat/gigaam-v3 ]
+    branches: [ feat/gigaam-v4 ]
 
 jobs:
   build-app:

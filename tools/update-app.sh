@@ -18,7 +18,7 @@
 set -euo pipefail
 
 REPO="${FLUIDVOICE_FORK:-terichev/FluidVoice}"
-BRANCH="${FLUIDVOICE_BRANCH:-feat/gigaam-v3}"
+BRANCH="${FLUIDVOICE_BRANCH:-feat/gigaam-v4}"
 APP_PATH="/Applications/FluidVoice Debug.app"
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
